@@ -60,6 +60,33 @@ body {
   text-overflow: ellipsis;
   min-width: 0;
 }
+.copy-path {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 24px;
+  padding: 0 4px;
+  margin-left: -6px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.copy-path:hover { color: var(--fg); background: var(--bg-subtle); border-color: var(--border); }
+.copy-path svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .doc-meta { margin-left: auto; color: var(--muted); }
 .live-badge {
   display: inline-flex;
@@ -130,7 +157,7 @@ body {
 @media (max-width: 640px) {
   .layout { padding: 24px 16px 80px; }
   .topbar-inner { padding: 0 16px; }
-  .doc-path { display: none; }
+  .doc-path, .copy-path { display: none; }
 }
 
 /* --- Table of contents --- */

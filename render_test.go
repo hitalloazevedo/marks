@@ -92,3 +92,7 @@ func TestBaseHref(t *testing.T) {
 	html := render(t, "![d](img/diagram.png)\n")
 	assertContains(t, html, `<base href="file:///tmp/docs/">`, `src="img/diagram.png"`)
 }
+
+func TestCopyPathButton(t *testing.T) {
+	assertContains(t, render(t, "# Hi"), `class="copy-path"`, `data-path="/tmp/docs/plan.md"`)
+}

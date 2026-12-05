@@ -38,23 +38,36 @@
     h.prepend(a);
   }
 
-  // Copy buttons on code blocks.
-  document.addEventListener("click", async (e) => {
-    const button = e.target.closest(".code-copy");
-    if (!button) return;
-    const code = button.parentElement.querySelector("pre").textContent;
+  // Copies text to the clipboard; falls back to execCommand where the Clipboard API is unavailable (file:// pages).
+  const copyText = async (text) => {
     try {
-      await navigator.clipboard.writeText(code);
+      await navigator.clipboard.writeText(text);
     } catch {
       const area = document.createElement("textarea");
-      area.value = code;
+      area.value = text;
       document.body.append(area);
       area.select();
       document.execCommand("copy");
       area.remove();
     }
+  };
+
+  // Copy buttons on code blocks.
+  document.addEventListener("click", async (e) => {
+    const button = e.target.closest(".code-copy");
+    if (!button) return;
+    await copyText(button.parentElement.querySelector("pre").textContent);
     button.textContent = "Copied";
     setTimeout(() => (button.textContent = "Copy"), 1500);
+  });
+
+  // Copy the file's full path from the top bar.
+  const copyPath = document.querySelector(".copy-path");
+  const copyPathIcon = copyPath.innerHTML;
+  copyPath.addEventListener("click", async () => {
+    await copyText(copyPath.dataset.path);
+    copyPath.textContent = "Copied";
+    setTimeout(() => (copyPath.innerHTML = copyPathIcon), 1500);
   });
 
   // Click a rendered diagram to toggle between fit-to-width and full size.

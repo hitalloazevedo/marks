@@ -29,6 +29,7 @@ type page struct {
 	Title       string
 	FileName    string
 	Dir         string
+	Path        string // full path of the markdown file, for the copy button
 	BaseHref    template.URL
 	FrontMatter template.HTML
 	Body        template.HTML
@@ -70,6 +71,7 @@ func buildPage(src []byte, path string) (*page, error) {
 	p := &page{
 		FileName:    filepath.Base(path),
 		Dir:         shortDir(filepath.Dir(path)),
+		Path:        path,
 		BaseHref:    template.URL(dirURL(filepath.Dir(path))),
 		ReadMinutes: max(1, len(strings.Fields(string(body)))/220),
 	}

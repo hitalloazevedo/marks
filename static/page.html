@@ -12,6 +12,9 @@
     <div class="topbar-inner">
       <span class="doc-name">{{.FileName}}</span>
       <span class="doc-path" title="{{.Dir}}">{{.Dir}}</span>
+      <button class="copy-path" type="button" data-path="{{.Path}}" title="Copy the full path of this file" aria-label="Copy the file path">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1.5 1.5 0 0 0-1.5-1.5h-5a1.5 1.5 0 0 0-1.5 1.5v5a1.5 1.5 0 0 0 1.5 1.5h2"/></svg>
+      </button>
       <span class="doc-meta">{{.ReadMinutes}} min read</span>
       {{- if .Live}}
       <span class="live-badge" title="Reloads when the file changes">Live</span>
