@@ -133,12 +133,18 @@ func shortDir(dir string) string {
 
 // dirURL returns a file:// URL for dir, used as <base> so relative images and links resolve.
 func dirURL(dir string) string {
-	s := filepath.ToSlash(dir)
-	if !strings.HasPrefix(s, "/") {
-		s = "/" + s // Windows drive letters
-	}
+	s := fileURL(dir)
 	if !strings.HasSuffix(s, "/") {
 		s += "/"
+	}
+	return s
+}
+
+// fileURL returns the file:// URL for an absolute path.
+func fileURL(path string) string {
+	s := filepath.ToSlash(path)
+	if !strings.HasPrefix(s, "/") {
+		s = "/" + s // Windows drive letters
 	}
 	return (&url.URL{Scheme: "file", Path: s}).String()
 }

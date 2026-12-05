@@ -7,12 +7,15 @@
   <base href="{{.BaseHref}}">
   <style>{{.CSS}}</style>
 </head>
-<body>
+<body{{with .Live}} data-live="{{.URL}}" data-live-version="{{.Version}}" data-live-poll="{{.PollMs}}"{{end}}>
   <header class="topbar">
     <div class="topbar-inner">
       <span class="doc-name">{{.FileName}}</span>
       <span class="doc-path" title="{{.Dir}}">{{.Dir}}</span>
       <span class="doc-meta">{{.ReadMinutes}} min read</span>
+      {{- if .Live}}
+      <span class="live-badge" title="Reloads when the file changes">Live</span>
+      {{- end}}
       <button class="close-page" type="button" title="Close this tab" aria-label="Close this tab">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
@@ -69,6 +72,7 @@
         box.prepend(msg);
       }
     }
+    document.dispatchEvent(new Event("marks:diagrams"));
   </script>
   {{- end}}
 </body>

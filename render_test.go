@@ -7,7 +7,7 @@ import (
 
 func render(t *testing.T, md string) string {
 	t.Helper()
-	out, err := renderHTML([]byte(md), "/tmp/docs/plan.md")
+	out, err := renderHTML([]byte(md), "/tmp/docs/plan.md", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

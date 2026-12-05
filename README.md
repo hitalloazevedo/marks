@@ -17,7 +17,8 @@ A simple CLI tool written in Go to preview Markdown files in your browser with G
 - Sticky table of contents with current-section highlight
 - YAML front matter shown as a small table
 - Relative images and links resolve against the markdown file's folder
-- No local server required
+- Live reload with `-w`: the page updates as you save, and keeps its scroll position
+- No local server required (not even in watch mode)
 - Automatic browser opening
 - Lightweight and fast
 - Written in Go
@@ -114,6 +115,20 @@ What happens:
 
 No server is started.
 
+### Live reload
+
+Keep `marks` running and reload the page whenever the file is saved:
+
+```bash
+marks -w notes.md      # or --watch
+```
+
+`marks` checks the file every 100 ms. The open tab reloads shortly after you save and stays at the same scroll position. A **Live** badge in the top bar shows that the file is being watched. Press `Ctrl+C` to stop: the temp files are removed and the badge changes to **Stopped**.
+
+This also works with editors that save by writing a new file and renaming it over the old one (vim, JetBrains).
+
+Watch mode still starts no server and opens no port. Next to the page, `marks` writes a small script with a version number, and the page loads that script again every 100 ms to see whether the version has changed.
+
 ---
 
 ## Example
@@ -162,9 +177,10 @@ Mermaid is loaded from the jsDelivr CDN only when a document contains a diagram.
 
 ```bash
 .
-├── marks.go          # CLI: read file, write temp HTML, open browser
+├── marks.go          # CLI: flags, temp HTML, open browser, watch mode
 ├── render.go         # markdown → HTML (extensions, highlighting, alerts, TOC)
 ├── render_test.go
+├── watch_test.go
 ├── install.sh
 ├── static/
 │   ├── github-markdown.css
@@ -177,10 +193,8 @@ Mermaid is loaded from the jsDelivr CDN only when a document contains a diagram.
 
 ## Future improvements
 
-- live reload on file changes
 - math (KaTeX)
 - custom themes
-- watch mode
 - export to HTML file
 
 ---
