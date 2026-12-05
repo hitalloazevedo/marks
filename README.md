@@ -27,7 +27,21 @@ A simple CLI tool written in Go to preview Markdown files in your browser with G
 
 ## Installation
 
-## Option 1: Install from binary release
+## Option 1: Install with npm
+
+```bash
+npm install -g @hitalloazevedo/marks
+```
+
+This installs a prebuilt binary for macOS, Linux and Windows (x64 and arm64), so you don't need Go. Node.js 16 or newer is required. You can also run it without installing:
+
+```bash
+npx @hitalloazevedo/marks README.md
+```
+
+---
+
+## Option 2: Install from binary release
 
 Download the latest release from:
 
@@ -58,7 +72,7 @@ source ~/.bashrc
 
 ---
 
-## Option 2: Build locally
+## Option 3: Build locally
 
 Clone repository:
 
@@ -155,6 +169,12 @@ Build manually:
 go build -o marks
 ```
 
+Release: push a tag such as `v1.2.0`. CI then builds every platform, creates the GitHub release and publishes the npm packages (the repo needs an `NPM_TOKEN` secret). To build the npm packages locally without publishing:
+
+```bash
+node npm/build.mjs 1.2.0   # output in npm/dist/
+```
+
 ---
 
 ## Dependencies
@@ -182,6 +202,7 @@ Mermaid is loaded from the jsDelivr CDN only when a document contains a diagram.
 ├── render_test.go
 ├── watch_test.go
 ├── install.sh
+├── npm/              # npm packaging: launcher and build script (published by CI on tag)
 ├── static/
 │   ├── github-markdown.css
 │   ├── marks.css     # layout, tables, code blocks, diagrams

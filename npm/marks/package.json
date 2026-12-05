@@ -1,0 +1,30 @@
+{
+  "name": "@hitalloazevedo/marks",
+  "version": "0.0.0",
+  "description": "Preview Markdown files in your browser with GitHub-style rendering and live reload",
+  "keywords": [
+    "markdown",
+    "preview",
+    "cli",
+    "github",
+    "gfm",
+    "live-reload",
+    "mermaid"
+  ],
+  "homepage": "https://github.com/hitalloazevedo/marks#readme",
+  "bugs": "https://github.com/hitalloazevedo/marks/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hitalloazevedo/marks.git"
+  },
+  "license": "MIT",
+  "bin": {
+    "marks": "bin/marks.js"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=16"
+  }
+}

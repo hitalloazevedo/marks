@@ -17,16 +17,59 @@ jobs:
 
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.22"
+          go-version-file: go.mod
+
+      - name: Test
+        run: go test ./...
 
       - name: Build
+        env:
+          CGO_ENABLED: "0"
         run: |
-          GOOS=linux   GOARCH=amd64  go build -o marks-linux-amd64  .
-          GOOS=darwin  GOARCH=amd64  go build -o marks-darwin-amd64 .
-          GOOS=darwin  GOARCH=arm64  go build -o marks-darwin-arm64 .
-          GOOS=windows GOARCH=amd64  go build -o marks-windows-amd64.exe .
+          GOOS=linux   GOARCH=amd64  go build -trimpath -ldflags="-s -w" -o marks-linux-amd64       .
+          GOOS=linux   GOARCH=arm64  go build -trimpath -ldflags="-s -w" -o marks-linux-arm64       .
+          GOOS=darwin  GOARCH=amd64  go build -trimpath -ldflags="-s -w" -o marks-darwin-amd64      .
+          GOOS=darwin  GOARCH=arm64  go build -trimpath -ldflags="-s -w" -o marks-darwin-arm64      .
+          GOOS=windows GOARCH=amd64  go build -trimpath -ldflags="-s -w" -o marks-windows-amd64.exe .
+          GOOS=windows GOARCH=arm64  go build -trimpath -ldflags="-s -w" -o marks-windows-arm64.exe .
 
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           files: marks-*
+
+  npm:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write   # npm provenance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Build npm packages
+        run: node npm/build.mjs "${GITHUB_REF_NAME}"
+
+      # Platform packages first: the main package depends on them. Versions
+      # already on the registry are skipped, so a failed run can be re-run.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for dir in npm/dist/marks-*/ npm/dist/marks/; do
+            spec=$(node -p "const p = require('./$dir/package.json'); p.name + '@' + p.version")
+            if npm view "$spec" version >/dev/null 2>&1; then
+              echo "$spec is already published, skipping"
+            else
+              npm publish "$dir" --access public --provenance
+            fi
+          done
