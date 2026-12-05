@@ -27,7 +27,21 @@ A simple CLI tool written in Go to preview Markdown files in your browser with G
 
 ## Installation
 
-## Option 1: Install from binary release
+## Option 1: Install with npm
+
+```bash
+npm install -g @hitalloazevedo/marks
+```
+
+This installs a prebuilt binary for macOS, Linux and Windows (x64 and arm64), so you don't need Go. Node.js 16 or newer is required. You can also run it without installing:
+
+```bash
+npx @hitalloazevedo/marks README.md
+```
+
+---
+
+## Option 2: Install from binary release
 
 Download the latest release from:
 
@@ -58,7 +72,7 @@ source ~/.bashrc
 
 ---
 
-## Option 2: Build locally
+## Option 3: Build locally
 
 Clone repository:
 
@@ -157,6 +171,29 @@ go build -o marks
 
 ---
 
+## Releasing
+
+Versions follow [semantic versioning](https://semver.org) and are bumped automatically from commit messages, written as [Conventional Commits](https://www.conventionalcommits.org):
+
+| Commit message | Bump |
+| --- | --- |
+| `fix: keep scroll position on reload` | patch: 1.2.1 → 1.2.2 |
+| `feat: add KaTeX support` | minor: 1.2.1 → 1.3.0 |
+| `feat!: drop the -w flag` or a `BREAKING CHANGE:` footer | major: 1.2.1 → 2.0.0 |
+| `docs:`, `chore:`, `test:`, `refactor:`, `ci:` | no release |
+
+When pull requests are squash-merged, the PR title becomes the commit message, so the title is what counts.
+
+After each push to `main`, [release-please](https://github.com/googleapis/release-please) opens or updates a release PR with the next version and a changelog. Merging that PR tags the version, creates the GitHub release with binaries for every platform, and publishes the npm packages (the repo needs an `NPM_TOKEN` secret).
+
+To build the npm packages locally without publishing:
+
+```bash
+node npm/build.mjs 1.2.1   # output in npm/dist/
+```
+
+---
+
 ## Dependencies
 
 - github.com/yuin/goldmark
@@ -182,6 +219,7 @@ Mermaid is loaded from the jsDelivr CDN only when a document contains a diagram.
 ├── render_test.go
 ├── watch_test.go
 ├── install.sh
+├── npm/              # npm packaging: launcher and build script (published by CI on tag)
 ├── static/
 │   ├── github-markdown.css
 │   ├── marks.css     # layout, tables, code blocks, diagrams
