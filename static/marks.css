@@ -61,6 +61,24 @@ body {
   min-width: 0;
 }
 .doc-meta { margin-left: auto; color: var(--muted); }
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 8px;
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+.live-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2da44e;
+}
+.live-badge.stopped::before { background: var(--muted); }
 .close-page {
   display: inline-flex;
   align-items: center;

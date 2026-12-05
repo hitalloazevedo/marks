@@ -89,4 +89,60 @@
     }
   }, { passive: true });
   update();
+
+  // Live reload (marks -w). marks keeps a sidecar script next to this page that
+  // calls __marksLive(version). Load it again and again (a file:// page may load
+  // scripts but not fetch files) and reload when the version moves on.
+  const live = document.body.dataset;
+  if (live.live) {
+    const key = "marks-scroll:" + location.pathname;
+    const saved = sessionStorage.getItem(key);
+    sessionStorage.removeItem(key);
+    history.scrollRestoration = "manual";
+    if (saved !== null) {
+      const restore = () => scrollTo(0, Number(saved));
+      restore();
+      // Diagrams render later and change the page height.
+      document.addEventListener("marks:diagrams", restore, { once: true });
+    }
+
+    const badge = document.querySelector(".live-badge");
+    const mine = Number(live.liveVersion);
+    const every = Number(live.livePoll) || 100;
+    let failures = 0;
+    let reloading = false;
+
+    window.__marksLive = (version) => {
+      if (version === mine || reloading) return;
+      reloading = true;
+      sessionStorage.setItem(key, String(scrollY));
+      location.reload();
+    };
+
+    const poll = () => {
+      const s = document.createElement("script");
+      // Absolute URL, so <base> doesn't move it; the query keeps it from being cached.
+      s.src = live.live + "?t=" + Date.now();
+      s.onload = () => {
+        s.remove();
+        failures = 0;
+        badge.classList.remove("stopped");
+        badge.textContent = "Live";
+        badge.title = "Reloads when the file changes";
+        setTimeout(poll, every);
+      };
+      s.onerror = () => {
+        s.remove();
+        // The sidecar is removed when marks stops watching.
+        if (++failures === 5) {
+          badge.classList.add("stopped");
+          badge.textContent = "Stopped";
+          badge.title = "marks is no longer watching this file";
+        }
+        setTimeout(poll, failures < 5 ? every : 1000);
+      };
+      document.head.append(s);
+    };
+    setTimeout(poll, every);
+  }
 })();
