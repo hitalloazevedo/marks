@@ -1,19 +1,47 @@
 # .github/workflows/release.yml
+#
+# On every push to main, release-please opens or updates a release PR. The
+# version is bumped from the commit messages since the last release
+# (Conventional Commits):
+#
+#   fix: ...                       → patch  1.2.1 → 1.2.2
+#   feat: ...                      → minor  1.2.1 → 1.3.0
+#   feat!: ... / BREAKING CHANGE:  → major  1.2.1 → 2.0.0
+#
+# Merging the release PR tags the version, creates the GitHub release, uploads
+# the binaries and publishes the npm packages, all in this workflow (a tag
+# pushed by the workflow's own token does not start other workflows).
 name: Release
 
 on:
   push:
-    tags:
-      - "v*"   # dispara quando você criar uma tag como v1.0.0
+    branches:
+      - main
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
-  build:
+  release-please:
     runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@v4
+        id: release
+
+  binaries:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
 
       - uses: actions/setup-go@v5
         with:
@@ -33,19 +61,22 @@ jobs:
           GOOS=windows GOARCH=amd64  go build -trimpath -ldflags="-s -w" -o marks-windows-amd64.exe .
           GOOS=windows GOARCH=arm64  go build -trimpath -ldflags="-s -w" -o marks-windows-arm64.exe .
 
-      - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: marks-*
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: gh release upload "$TAG" marks-* --clobber
 
   npm:
-    needs: build
+    needs: [release-please, binaries]
     runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write   # npm provenance
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
 
       - uses: actions/setup-go@v5
         with:
@@ -57,7 +88,9 @@ jobs:
           registry-url: https://registry.npmjs.org
 
       - name: Build npm packages
-        run: node npm/build.mjs "${GITHUB_REF_NAME}"
+        env:
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: node npm/build.mjs "$TAG"
 
       # Platform packages first: the main package depends on them. Versions
       # already on the registry are skipped, so a failed run can be re-run.

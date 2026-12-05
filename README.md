@@ -169,10 +169,27 @@ Build manually:
 go build -o marks
 ```
 
-Release: push a tag such as `v1.2.0`. CI then builds every platform, creates the GitHub release and publishes the npm packages (the repo needs an `NPM_TOKEN` secret). To build the npm packages locally without publishing:
+---
+
+## Releasing
+
+Versions follow [semantic versioning](https://semver.org) and are bumped automatically from commit messages, written as [Conventional Commits](https://www.conventionalcommits.org):
+
+| Commit message | Bump |
+| --- | --- |
+| `fix: keep scroll position on reload` | patch: 1.2.1 → 1.2.2 |
+| `feat: add KaTeX support` | minor: 1.2.1 → 1.3.0 |
+| `feat!: drop the -w flag` or a `BREAKING CHANGE:` footer | major: 1.2.1 → 2.0.0 |
+| `docs:`, `chore:`, `test:`, `refactor:`, `ci:` | no release |
+
+When pull requests are squash-merged, the PR title becomes the commit message, so the title is what counts.
+
+After each push to `main`, [release-please](https://github.com/googleapis/release-please) opens or updates a release PR with the next version and a changelog. Merging that PR tags the version, creates the GitHub release with binaries for every platform, and publishes the npm packages (the repo needs an `NPM_TOKEN` secret).
+
+To build the npm packages locally without publishing:
 
 ```bash
-node npm/build.mjs 1.2.0   # output in npm/dist/
+node npm/build.mjs 1.2.1   # output in npm/dist/
 ```
 
 ---
