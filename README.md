@@ -105,6 +105,19 @@ This script will:
 
 ---
 
+## Uninstall
+
+If you installed with the script or from a binary release, remove the binary:
+
+```bash
+chmod +x uninstall.sh
+./uninstall.sh
+```
+
+This deletes `~/.local/bin/marks`. If you installed with npm, run `npm uninstall -g @hitalloazevedo/marks` instead.
+
+---
+
 ## Usage
 
 Preview a markdown file:
@@ -219,6 +232,7 @@ Mermaid is loaded from the jsDelivr CDN only when a document contains a diagram.
 ├── render_test.go
 ├── watch_test.go
 ├── install.sh
+├── uninstall.sh
 ├── npm/              # npm packaging: launcher and build script (published by CI on tag)
 ├── static/
 │   ├── github-markdown.css
